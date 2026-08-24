@@ -3,7 +3,7 @@ WITH ApprovedQuestions AS (
     FROM Questions q
     WHERE q.QuestionType = 1
       AND q.QuestionStatus = 2
-      AND q.SubjectId = 4
+      AND q.SubjectId = 2
 ),
 Exam155Topics AS (
     SELECT
@@ -13,6 +13,8 @@ Exam155Topics AS (
     FROM ExamTopics et
     INNER JOIN Exams e
         ON e.Id = et.ExamId
+    WHERE et.ExamId = 155
+        AND et.TopicId = 641
 ),
 TopicExamNames AS (
     SELECT
