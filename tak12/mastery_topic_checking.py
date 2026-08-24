@@ -1,7 +1,15 @@
 import pandas as pd
 from collections import defaultdict
 
-USER_GUID = "3C62D566-4241-4B8F-B74E-EF8220ED3FFC"
+USER_GUID = "8799EFF7-E777-4369-B35D-307B7AE273C8"
+# -------------------------------------------------------
+# Load Excel files
+# -------------------------------------------------------
+exam_topics = pd.read_excel("./source/examtopics.xlsx")
+topic_records = pd.read_excel("./source/topicrecords.xlsx")
+
+start_date = pd.Timestamp("2026-07-08")
+end_date = pd.Timestamp("2026-08-22")  # end is exclusive like C#
 
 
 # -------------------------------------------------------
@@ -71,12 +79,6 @@ def record_in_bounds(record, bounds):
         and check(record["Grade"], bounds["MinGrade"], bounds["MaxGrade"])
     )
 
-
-# -------------------------------------------------------
-# Load Excel files
-# -------------------------------------------------------
-exam_topics = pd.read_excel("examtopics.xlsx")
-topic_records = pd.read_excel("topicrecords.xlsx")
 
 # Parse UpdateTime
 topic_records["UpdateTime"] = pd.to_datetime(
@@ -171,9 +173,6 @@ result_df["LastUpdateTime"] = (
     pd.to_datetime(result_df["LastUpdateTime"])
     .dt.tz_localize(None)
 )
-
-start_date = pd.Timestamp("2026-07-08")
-end_date = pd.Timestamp("2026-08-22")  # end is exclusive like C#
 
 qualified = result_df[
     (result_df["LastUpdateTime"].notna())
