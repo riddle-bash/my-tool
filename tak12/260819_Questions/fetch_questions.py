@@ -68,21 +68,50 @@ def group_questions(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
 				"ExamName": row.get("ExamName", ""),
 				"Topic": row.get("Topic", ""),
 				"QuestionId": qid,
+				"QuestionType": row.get("QuestionType", ""),
 				"QuestionText": row.get("QuestionText", ""),
 				"Answers": [],
+				"Blanks": [],
 				"Feedback": row.get("Feedback", ""),
 			}
 
+		question = grouped[qid]
+
+		# Type 1: Multiple Choice
 		aid = row.get("AnswerId")
 		atext = row.get("AnswerText", "")
+		aiQuestionId = row.get("AnswerQuestionId")
+		aiIsCorrect = row.get("AnswerIsCorrect")
+
 		if aid is not None:
-			grouped[qid]["Answers"].append({
-				"AnswerId": aid,
-				"AnswerText": atext,
-			})
+			# Prevent duplicates
+			if not any(
+				answer["AnswerId"] == aid
+				for answer in question["Answers"]
+			):
+				question["Answers"].append({
+					"AnswerId": aid,
+					"AnswerText": atext,
+					"QuestionId": aiQuestionId,
+					"IsCorrect": aiIsCorrect,
+				})
+
+		# Type 3: Fill in Blank
+		sub_question_id = row.get("SubQuestionId")
+		sub_question_text = row.get("SubQuestionText")
+
+		if sub_question_id is not None:
+			# Prevent duplicates
+			if not any(
+				blank["QuestionId"] == sub_question_id
+				for blank in question["Blanks"]
+			):
+				question["Blanks"].append({
+					"QuestionId": sub_question_id,
+					"Text": sub_question_text or "",
+				})
 
 	return list(grouped.values())
-
 
 def main() -> None:
 	parser = argparse.ArgumentParser(description="Fetch and group TAK12 questions")
