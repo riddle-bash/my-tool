@@ -1,6 +1,6 @@
 import pandas as pd
 
-attempts = pd.read_excel("result.xlsx")
+attempts = pd.read_excel("fetch_attempts.xlsx")
 learned = pd.read_excel("learned_questions.xlsx")
 
 result = attempts.merge(

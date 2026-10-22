@@ -25,6 +25,7 @@ RankedAttempts AS
         qa.StartTimeUtc,
         qa.FinishTimeUtc,
         qa.UpdateTimeUtc,
+        qa.TotalPoint,
 
         ROW_NUMBER() OVER
         (
@@ -36,21 +37,26 @@ RankedAttempts AS
             ORDER BY
                 qa.StartTimeUtc,
                 qa.Id
-        ) AS AttemptRank
+        ) AS AttemptRank,
+
+        COUNT(*) OVER
+        (
+            PARTITION BY
+                qa.CustomerId,
+                qa.AttemptType,
+                qa.QuizAttemptName
+        ) AS TotalAttempts
 
     FROM QuizAttempts qa
 
-    WHERE qa.UpdateTimeUtc >= '{startdateutc}'
-      AND qa.UpdateTimeUtc < '{enddateutc}'
+    WHERE qa.UpdateTimeUtc >= '2026-07-07 17:00:00'
+      AND qa.UpdateTimeUtc < '2026-08-21 17:00:00'
 
       AND
       (
-          qa.AttemptType != 2
+          (qa.AttemptType = 1 OR qa.AttemptType = 3)
           OR
-          (
-              qa.AttemptType = 2
-              AND qa.FinishTimeUtc IS NOT NULL
-          )
+          qa.FinishTimeUtc IS NOT NULL
       )
 ),
 
@@ -83,11 +89,18 @@ Attempts AS
         ra.CustomerId,
         ra.AttemptName,
         ra.UpdateTimeUtc,
+        CASE
+            WHEN ra.AttemptType IN (1, 3)
+                THEN 1
+            ELSE ra.TotalAttempts
+        END AS TotalAttempts,
 
         CASE
             WHEN ra.AttemptType IN (1, 3)
                 THEN t13.AttemptPoint
-            ELSE ra.AttemptPoint
+            ELSE ROUND(
+                CAST(ra.AttemptPoint AS DECIMAL(18, 6)) / NULLIF(ra.TotalPoint, 0) * 10, 1
+            )
         END AS AttemptPoint
 
     FROM RankedAttempts ra
@@ -108,14 +121,13 @@ SELECT
     a.QuizAttemptId,
     a.AttemptName,
     a.AttemptPoint,
-    DATEADD(HOUR, 7, a.UpdateTimeUtc) AS AttemptAt
+    DATEADD(HOUR, 7, a.UpdateTimeUtc) AS AttemptAt,
+    a.TotalAttempts
 
 FROM UserWithStreaks uws
 
 LEFT JOIN Attempts a
     ON a.CustomerId = uws.CustomerId
-
-WHERE a.AttemptPoint > 0
 
 ORDER BY
     uws.EmailAddress,
