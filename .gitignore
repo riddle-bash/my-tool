@@ -228,3 +228,5 @@ tak12/*.sql
 tak12/260819_Questions/cookies.txt
 tak12/260819_Questions/questions.html
 tak12/260819_Questions/questions.json
+tak12/261127_ExecScripts/*.sql
+!tak12/261113_Crawl/vocabulary_all.xlsx
